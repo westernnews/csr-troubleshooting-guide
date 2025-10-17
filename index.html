@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSR Troubleshooting Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            /* position: sticky;
+            top: 0;
+            z-index: 1000; */
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        /* .nav-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: white;
+            border-bottom: 2px solid #e5e7eb;
+            position: sticky;
+            top: 82px;
+            z-index: 999;
+        } */
+
+        /* .nav-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #3b82f6;
+            background: white;
+            color: #3b82f6;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        } */
+
+        /* .nav-btn:hover {
+            background: #3b82f6;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        } */
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .issue-section {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .issue-header {
+            padding: 1.25rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+            user-select: none;
+        }
+
+        .issue-header:hover {
+            background: #f9fafb;
+        }
+
+        .issue-header h2 {
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .icon {
+            font-size: 1.5rem;
+        }
+
+        .toggle-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .issue-section.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .issue-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .issue-section.active .issue-content {
+            max-height: 3000px;
+        }
+
+        .issue-body {
+            padding: 1.5rem;
+        }
+
+        .step {
+            margin-bottom: 1.25rem;
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .step-number {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1.5rem;
+            height: 1.5rem;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #1e3a8a;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub-step {
+            margin-left: 1rem;
+            padding-left: 1rem;
+            border-left: 2px solid #e5e7eb;
+            margin-top: 0.5rem;
+        }
+
+        .sub-step-item {
+            margin: 0.5rem 0;
+        }
+
+        .highlight {
+            background: #fef3c7;
+            padding: 0.15rem 0.4rem;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        .warning {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+        }
+
+        .success {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+        }
+
+        .quick-ref {
+            background: #eff6ff;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .quick-ref h3 {
+            color: #1e3a8a;
+            margin-bottom: 1rem;
+        }
+
+        .quick-ref ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .quick-ref li {
+            padding: 0.4rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .quick-ref li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        /* Color coding for different issue types */
+        .issue-login .issue-header { background: #dbeafe; }
+        .issue-portal .issue-header { background: #fce7f3; }
+        .issue-paywall .issue-header { background: #fef3c7; }
+        .issue-email .issue-header { background: #d1fae5; }
+        .issue-newsletter .issue-header { background: #e0e7ff; }
+        .issue-requests .issue-header { background: #fed7aa; }
+        .issue-browser .issue-header { background: #e5e7eb; }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                top: 110px;
+            }
+
+            .nav-btn {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .issue-header h2 {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CSR Online Access Troubleshooting Guide</h1>
+    </div>
+
+    <div class="container">
+        <!-- Login Issue -->
+        <div class="issue-section issue-login" id="login">
+            <div class="issue-header" onclick="toggleSection(this)">
+                <h2><span class="icon">🔐</span> Can't Log In to dcourier.com</h2>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="issue-content">
+                <div class="issue-body">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Check subscription status</div>
+                        <div>Is the subscription active?</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If NO:</strong> Check why (payment failed, expired, cancelled) and help resolve</div>
+                            <div class="sub-step-item"><strong>If YES:</strong> Continue to step 2</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Verify email address</div>
+                        <div>Ask what email they're using. Does it match BLOX?</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If NO:</strong> Inform them of the correct email on file and have them try</div>
+                            <div class="sub-step-item"><strong>If YES or still not working:</strong> Continue to step 3</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-title">Ask if they are using a VPN</div>
+                        <div>Some VPNs (especially Norton's VPN) can cause login trouble</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If YES:</strong> Ask them to temporarily disable it and try logging in again
+                                <div style="margin-left: 1rem; margin-top: 0.5rem;">If it works after they disable the VPN, tell them there should be a way to 'whitelist' dcourier.com in the VPN settings so they don't have to disable it when on our site. Let them know they will need to consult their VPN documentation for instructions on doing this.</div>
+                            </div>
+                            <div class="sub-step-item"><strong>If NO:</strong> Continue to step 4</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-title">Reset password in BLOX</div>
+                        <div>Create a new, <span class="highlight">simple password</span> that is easy for them to type correctly</div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-title">TEST BEFORE RESPONDING</div>
+                        <div class="warning">
+                            <strong>⚠️ Important:</strong> Open an incognito window:
+                            <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                <li>Log in with their email and the new password</li>
+                                <li>Click several articles to verify access is working</li>
+                            </ul>
+                            <div style="margin-top: 0.5rem;">
+                                <strong>If NOT working:</strong> Check BLOX/Newzware sync or escalate to IT<br>
+                                <strong>If working:</strong> Continue to step 6
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-title">Provide password to subscriber</div>
+                        <div>Give them the new password</div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">7</div>
+                        <div class="step-title">If subscriber still has issues</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item">Have them log out completely and log back in</div>
+                            <div class="sub-step-item">Still not working? → Go to <strong>Browser Troubleshooting</strong> section</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Newzware Portal -->
+        <div class="issue-section issue-portal" id="portal">
+            <div class="issue-header" onclick="toggleSection(this)">
+                <h2><span class="icon">🖨️</span> Can't Log In to Newzware Portal</h2>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="issue-content">
+                <div class="issue-body">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Check subscription status</div>
+                        <div>Is the print subscription active?</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If NO:</strong> Check why and help resolve</div>
+                            <div class="sub-step-item"><strong>If YES:</strong> Continue to step 2</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Check Newzware account</div>
+                        <div>Verify <span class="highlight">ALL fields</span> are completed in Newzware (Name, Email, User Name - Email and User Name should match)</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If incomplete:</strong> Complete all required fields</div>
+                            <div class="sub-step-item">If prompted to create a new password, create something <span class="highlight">simple</span> for the user to type</div>
+                            <div class="sub-step-item">Continue to step 3</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-title">Sync to BLOX</div>
+                        <div class="warning">Click the <strong>"Sync to BLOX"</strong> button</div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-title">TEST BEFORE RESPONDING</div>
+                        <div class="warning">
+                            <strong>⚠️ Important:</strong> Open an incognito window:
+                            <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                <li>Log in to BOTH dcourier.com AND Newzware portal</li>
+                                <li>Verify the same password works for both</li>
+                            </ul>
+                            <div style="margin-top: 0.5rem;">
+                                <strong>If NOT working:</strong> Escalate to IT (sync issue)<br>
+                                <strong>If working:</strong> Continue to step 5
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-title">Provide password to subscriber</div>
+                        <div>Give them the new password and <strong>advise it works for both dcourier.com and the Newzware portal</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paywall Issue -->
+        <div class="issue-section issue-paywall" id="paywall">
+            <div class="issue-header" onclick="toggleSection(this)">
+                <h2><span class="icon">🚫</span> Logged In But Getting Paywall</h2>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="issue-content">
+                <div class="issue-body">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Verify they're actually logged in</div>
+                        <div>Have them check their account status on dcourier.com (it should show part of their email/username instead of the Log In button)</div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Check subscription status</div>
+                        <div>Is the subscription active?</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If NO:</strong> Resolve billing/subscription issue</div>
+                            <div class="sub-step-item"><strong>If YES:</strong> Continue to step 3</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-title">Ask if they are using a VPN</div>
+                        <div>Some VPNs (especially Norton's VPN) can cause login trouble</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If YES:</strong> Ask them to temporarily disable it and try logging in again
+                                <div style="margin-left: 1rem; margin-top: 0.5rem;">If it works after they disable the VPN, tell them there should be a way to 'whitelist' dcourier.com in the VPN settings so they don't have to disable it when on our site. Let them know they will need to consult their VPN documentation for instructions on doing this.</div>
+                            </div>
+                            <div class="sub-step-item"><strong>If NO:</strong> Continue to step 4</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-title">Check Newzware account</div>
+                        <div>Verify <span class="highlight">ALL fields</span> are completed in Newzware (Name, Email, User Name - Email and User Name should match)</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If incomplete:</strong> Complete all required fields</div>
+                            <div class="sub-step-item">If prompted to create a new password, create something <span class="highlight">simple</span> for the user to type</div>
+                            <div class="sub-step-item">Continue to step 5</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-title">Sync to BLOX</div>
+                        <div class="warning">Click the <strong>"Sync to BLOX"</strong> button</div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-title">TEST BEFORE RESPONDING</div>
+                        <div class="warning">
+                            <strong>⚠️ Important:</strong> Open an incognito window:
+                            <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                                <li>Log in with the new password</li>
+                                <li>Click several articles to verify no paywall</li>
+                            </ul>
+                            <div style="margin-top: 0.5rem;">
+                                <strong>If NOT working:</strong> Continue to step 7<br>
+                                <strong>If working:</strong> Provide password and have them try
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">7</div>
+                        <div class="step-title">If subscriber still sees paywall</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item">Have them log out completely and log back in</div>
+                            <div class="sub-step-item">Still not working? → Go to <strong>Browser Troubleshooting</strong> section</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- E-edition Email -->
+        <div class="issue-section issue-email" id="eedition">
+            <div class="issue-header" onclick="toggleSection(this)">
+                <h2><span class="icon">📧</span> Not Receiving E-edition Emails or Newsletter Emails</h2>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="issue-content">
+                <div class="issue-body">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Was there delays with the print paper in production (that you are aware of)?</div>
+                        <div>Is e-edition enabled for their account?</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If NO:</strong> → Continue to step 2</div>
+                            <div class="sub-step-item"><strong>If YES:</strong> If there were hiccups or doovers with the print production, the e-edition email might not have sent. Send the subscriber this link: https://www.dcourier.com/eedition/ and then notify IT/Adam Orvek </div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Have subscriber check spam/junk folder</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>Found it?</strong> → Instruct them to whitelist Daily Courier emails</div>
+                            <div class="sub-step-item"><strong>Not found?</strong> → Continue to step 3</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-title">Notify Adam</div>
+                        <div>Send their email to Adam Orvek and tell the subscriber we will get back to them ASAP.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Too Many Requests -->
+        <div class="issue-section issue-requests" id="requests">
+            <div class="issue-header" onclick="toggleSection(this)">
+                <h2><span class="icon">⚠️</span> Too Many Requests Error</h2>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="issue-content">
+                <div class="issue-body">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Ask: Are you using a VPN?</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If YES:</strong> Continue to step 2</div>
+                            <div class="sub-step-item"><strong>If NO or unsure:</strong> Skip to step 4</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Have subscriber turn off VPN and try again</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item"><strong>If works:</strong> Issue resolved!</div>
+                            <div class="sub-step-item"><strong>If they're hesitant:</strong> Continue to step 3</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-title">VPN Whitelist option (especially for Norton)</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item">Explain: Other sites may have different security settings</div>
+                            <div class="sub-step-item">Norton users: There's a setting to whitelist dcourier.com</div>
+                            <div class="sub-step-item">Advise them to contact Norton support for help with whitelisting</div>
+                            <div class="sub-step-item">If they refuse to turn off VPN: Issue resolved (customer choice)</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-title">Not using VPN?</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item">Escalate to Adam/IT</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Browser Troubleshooting -->
+        <div class="issue-section issue-browser" id="browser">
+            <div class="issue-header" onclick="toggleSection(this)">
+                <h2><span class="icon">🖥️</span> Browser Troubleshooting</h2>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="issue-content">
+                <div class="issue-body">
+                    <div style="font-style: italic; margin-bottom: 1.5rem; color: #666;">Use when login/paywall issues persist after standard troubleshooting</div>
+                    
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Collect this information</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item">Are you using desktop/laptop, tablet, or phone?</div>
+                            <div class="sub-step-item">If desktop: Mac or PC?</div>
+                            <div class="sub-step-item">What browser? (Chrome, Safari, Edge, Firefox, other)</div>
+                            <div class="sub-step-item">Do you have privacy/security software? (Norton, BitDefender, etc.)</div>
+                            <div class="sub-step-item">Are you using a VPN?</div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Have subscriber try incognito/private browsing mode</div>
+                        <div class="sub-step">
+                            <div class="sub-step-item">
+                                <strong>If works in incognito:</strong> Issue is browser cache, cookies, or security software
+                                <div style="margin-left: 1rem; margin-top: 0.5rem;">
+                                    → Instruct to clear browser cache and cookies<br>
+                                    → Or temporarily disable security software
+                                </div>
+                            </div>
+                            <div class="sub-step-item">
+                                <strong>If doesn't work in incognito:</strong> Escalate to IT with device/browser details collected above
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Reference -->
+        <div class="quick-ref">
+            <h3>⚡ Quick Reference</h3>
+            <div class="success" style="margin-bottom: 1rem;">
+                <strong>Always test in incognito before telling customer it's fixed!</strong>
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <strong>Newzware checklist:</strong>
+                <ul>
+                    <li>Email field filled?</li>
+                    <li>Username field filled?</li>
+                    <li>After filling fields → Click "Sync to BLOX"</li>
+                </ul>
+            </div>
+            <div>
+                <strong>When to escalate to IT:</strong>
+                <ul>
+                    <li>Account doesn't work in incognito after CSR testing</li>
+                    <li>BLOX/Newzware sync issues</li>
+                    <li>Email delivery problems (after basic troubleshooting)</li>
+                    <li>Rate limit/IP block issues</li>
+                    <li>Any technical issue beyond standard troubleshooting</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        function closeAllSections(section, allSections) {
+
+
+            // Close all other sections
+            
+            allSections.forEach(s => {
+                if (s !== section) {
+                    s.classList.remove('active');
+                }
+            });
+        }
+
+        function toggleSection(header) {
+            const section = header.parentElement;
+            const allSections = document.querySelectorAll('.issue-section');
+            
+            closeAllSections(section, allSections);
+            
+            // Toggle clicked section
+            section.classList.toggle('active');
+        }
+
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            const header = element.querySelector('.issue-header');
+            
+            // Scroll to element
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // Open the section
+            element.classList.add('active');
+            
+            // Close all other sections
+            document.querySelectorAll('.issue-section').forEach(s => {
+                if (s !== element) {
+                    s.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
